@@ -1587,7 +1587,7 @@ mod lifecycle_tests {
 
         match error.as_ref() {
             PersistenceError::IndexCorruption(corruption) => {
-                assert_eq!(corruption.path(), eko::compat::path::Path::new("table/primary.wt.idx"));
+                assert_eq!(corruption.path(), eko::path::Path::new("table/primary.wt.idx"));
                 assert!(corruption.reason().contains("shadow diverged"));
             }
             other => panic!("expected typed index corruption, got {other:?}"),

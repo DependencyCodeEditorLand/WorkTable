@@ -111,9 +111,9 @@ pub fn enabled() -> bool {
             let on = if cfg!(debug_assertions) {
                 true
             } else {
-                match eko::compat::env::var("WT_EVENT_LEDGER") {
-                    Ok(value) => !value.is_empty() && value != "0" && !value.eq_ignore_ascii_case("false"),
-                    Err(_) => false,
+                match eko::env::var("WT_EVENT_LEDGER") {
+                    Some(value) => !value.is_empty() && value != "0" && !value.eq_ignore_ascii_case("false"),
+                    None => false,
                 }
             };
             ENABLED_STATE.store(if on { 2 } else { 1 }, Ordering::Relaxed);

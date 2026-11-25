@@ -436,11 +436,11 @@ where
 {
     const REQUIRED_PRIMARY_INDEX_FILES: Option<&'static [&'static str]> = Some(&[PRIMARY_INDEX_FILE]);
 
-    async fn verify_adoption_file(path: &eko::compat::path::Path, _version: u32) -> eyre::Result<()> {
+    async fn verify_adoption_file(path: &eko::path::Path, _version: u32) -> eyre::Result<()> {
         // Existing page-backed indexes are read without repair during open.
         // Refuse absence rather than allowing their normal bootstrap path.
         eyre::ensure!(
-            eko::compat::fs::symlink_metadata(path)?.is_file(),
+            eko::file::symlink_metadata(path)?.is_file(),
             "index is not a regular file"
         );
         let _file = crate::fsx::open_read_only(path).await?;

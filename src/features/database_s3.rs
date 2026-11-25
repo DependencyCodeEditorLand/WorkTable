@@ -9,7 +9,7 @@ use alloc::{
 use core::fmt::{Debug, Formatter};
 use core::hash::Hash;
 use core::marker::PhantomData;
-use eko::compat::path::{Path, PathBuf};
+use eko::path::{Path, PathBuf};
 
 use crate::eyre;
 use data_bucket::storage::{
@@ -137,7 +137,7 @@ where
         let table_path = Path::new(config.disk.table_path());
         let stage = staging_path(table_path, "domain-stage")?;
         remove_path_if_exists(&stage)?;
-        eko::compat::fs::create_dir_all(&stage)?;
+        eko::fs::create_dir_all(&stage)?;
 
         let restore = (|| {
             let mut lengths = BTreeMap::<PathBuf, u64>::new();
@@ -216,7 +216,7 @@ where
             Ok::<(), eyre::Report>(())
         })();
         if let Err(error) = restore {
-            let _ = eko::compat::fs::remove_dir_all(&stage);
+            let _ = eko::fs::remove_dir_all(&stage);
             return Err(error);
         }
         publish_stage(table_path, &stage)
@@ -499,9 +499,7 @@ fn scan_table(
             indexes,
         });
     }
-    let mut paths = eko::compat::fs::read_dir(root)?
-        .map(|entry| entry.map(|entry| entry.path()))
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut paths = eko::fs::read_dir(root)?;
     paths.sort();
     for path in paths {
         let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
@@ -513,7 +511,7 @@ fn scan_table(
             continue;
         }
         if is_data {
-            let length = eko::compat::fs::metadata(&path)?.len();
+            let length = eko::file::metadata(&path)?.len();
             if length % u64::from(stride) != 0 {
                 return Err(eyre::eyre!("data file length is not a whole number of pages"));
             }
@@ -653,10 +651,10 @@ fn staging_path(table_path: &Path, label: &str) -> eyre::Result<PathBuf> {
 }
 
 fn remove_path_if_exists(path: &Path) -> eyre::Result<()> {
-    match eko::compat::fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.is_dir() => eko::compat::fs::remove_dir_all(path)?,
-        Ok(_) => eko::compat::fs::remove_file(path)?,
-        Err(error) if error.kind() == eko::compat::io::ErrorKind::NotFound => {}
+    match eko::file::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_dir() => eko::fs::remove_dir_all(path)?,
+        Ok(_) => eko::file::remove_file(path)?,
+        Err(error) if error.kind() == eko::file::ErrorKind::NotFound => {}
         Err(error) => return Err(error.into()),
     }
     Ok(())
@@ -664,19 +662,19 @@ fn remove_path_if_exists(path: &Path) -> eyre::Result<()> {
 
 fn publish_stage(table_path: &Path, stage: &Path) -> eyre::Result<()> {
     if let Some(parent) = table_path.parent() {
-        eko::compat::fs::create_dir_all(parent)?;
+        eko::fs::create_dir_all(parent)?;
     }
     if !table_path.exists() {
-        eko::compat::fs::rename(stage, table_path)?;
+        eko::file::rename(stage, table_path)?;
         return Ok(());
     }
     let backup = staging_path(table_path, "domain-backup")?;
-    eko::compat::fs::rename(table_path, &backup)?;
-    if let Err(error) = eko::compat::fs::rename(stage, table_path) {
-        eko::compat::fs::rename(&backup, table_path)?;
+    eko::file::rename(table_path, &backup)?;
+    if let Err(error) = eko::file::rename(stage, table_path) {
+        eko::file::rename(&backup, table_path)?;
         return Err(error.into());
     }
-    eko::compat::fs::remove_dir_all(backup)?;
+    eko::fs::remove_dir_all(backup)?;
     Ok(())
 }
 
@@ -702,7 +700,7 @@ mod tests {
         let name = CatalogName::new("orders_by_date").unwrap();
         assert_eq!(
             safe_index_file_name(&name).unwrap(),
-            eko::compat::path::PathBuf::from(format!("orders_by_date{}", crate::prelude::WT_INDEX_EXTENSION))
+            eko::path::PathBuf::from(format!("orders_by_date{}", crate::prelude::WT_INDEX_EXTENSION))
         );
     }
 }

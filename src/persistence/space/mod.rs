@@ -5,7 +5,7 @@ mod index;
 mod logical_index;
 
 use core::future::Future;
-use eko::compat::path::Path;
+use eko::path::Path;
 use hashbrown::HashMap;
 
 use crate::eyre;

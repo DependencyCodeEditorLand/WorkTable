@@ -232,7 +232,7 @@ impl core::fmt::Display for Flavor {
 pub fn env_override() -> Option<Flavor> {
     static SELECTED: eko::thread::OnceLock<Option<Flavor>> = eko::thread::OnceLock::new();
     *SELECTED.get_or_init(|| {
-        let raw = eko::compat::env::var("WT_DEFAULT_RUNTIME").ok()?;
+        let raw = eko::env::var("WT_DEFAULT_RUNTIME")?;
         Some(parse_selection(raw.trim()).unwrap_or_else(|error| {
             panic!("WT_DEFAULT_RUNTIME={raw:?} is not a runtime selection: {error}");
         }))
@@ -467,7 +467,7 @@ mod tests {
 #[must_use]
 pub fn tuning_overrides(base: Tuning) -> Tuning {
     fn read<T: core::str::FromStr>(name: &str) -> Option<T> {
-        eko::compat::env::var(name).ok()?.trim().parse().ok()
+        eko::env::var(name)?.trim().parse().ok()
     }
     /// The five knobs, each present only if its variable was set.
     ///

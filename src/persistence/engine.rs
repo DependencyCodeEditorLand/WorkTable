@@ -5,8 +5,8 @@ use core::hash::Hash;
 use core::marker::PhantomData;
 #[cfg(feature = "std")]
 use core::panic::AssertUnwindSafe;
-use eko::compat::fs;
-use eko::compat::path::Path;
+use eko::fs;
+use eko::path::Path;
 
 use crate::eyre;
 

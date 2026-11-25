@@ -5,7 +5,7 @@ use core::fmt::{Display, Formatter};
 use core::future::Future;
 #[cfg(feature = "std")]
 use core::panic::AssertUnwindSafe;
-use eko::compat::path::{Path, PathBuf};
+use eko::path::{Path, PathBuf};
 
 use crate::eyre;
 #[cfg(feature = "std")]
@@ -182,7 +182,7 @@ pub enum PersistenceState {
 mod tests {
     use super::{PersistenceLoadError, load_persisted_state};
     use crate::eyre;
-    use eko::compat::path::Path;
+    use eko::path::Path;
 
     #[cfg(feature = "std")]
     #[tokio::test]

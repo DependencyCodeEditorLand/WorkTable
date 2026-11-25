@@ -1,5 +1,5 @@
 use alloc::{string::String, vec::Vec};
-use eko::compat::path::Path;
+use eko::path::Path;
 use hashbrown::HashSet;
 
 use crate::eyre;

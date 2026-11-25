@@ -109,8 +109,7 @@ fn workers() -> usize {
     // that drain their queues substantially slower than the other twelve.
     static WORKERS: OnceLock<usize> = OnceLock::new();
     *WORKERS.get_or_init(|| {
-        eko::compat::env::var("WT_RUNTIME_WORKERS")
-            .ok()
+        eko::env::var("WT_RUNTIME_WORKERS")
             .and_then(|raw| raw.trim().parse::<usize>().ok())
             .filter(|count| *count > 0)
             .unwrap_or_else(|| eko::proc::available_parallelism().max(2))

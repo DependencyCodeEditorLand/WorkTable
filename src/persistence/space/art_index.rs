@@ -10,7 +10,7 @@ use alloc::{string::String, vec::Vec};
 use core::fmt::Debug;
 use core::hash::Hash;
 use core::marker::PhantomData;
-use eko::compat::path::{Path, PathBuf};
+use eko::path::{Path, PathBuf};
 
 use crate::eyre::{self, Context, bail};
 use crate::fsx::File;
@@ -227,13 +227,13 @@ impl<K: ArtPersistenceKey> ArtFile<K> {
 
     async fn verify_read_only(path: &Path, backend: Backend, table_version: u32) -> eyre::Result<()> {
         let temporary = temporary_path(path);
-        match eko::compat::fs::symlink_metadata(&temporary) {
+        match eko::file::symlink_metadata(&temporary) {
             Ok(_) => bail!("ART index {} has a stale temporary sibling", path.display()),
-            Err(error) if error.kind() == eko::compat::io::ErrorKind::NotFound => {}
+            Err(error) if error.kind() == eko::file::ErrorKind::NotFound => {}
             Err(error) => return Err(error.into()),
         }
         let image = Self::read_image(path, backend, table_version).await?;
-        let actual_len = eko::compat::fs::symlink_metadata(path)?.len();
+        let actual_len = eko::file::symlink_metadata(path)?.len();
         eyre::ensure!(
             image.durable_len == actual_len,
             "ART index {} has a recoverable torn WAL tail (durable length {}, actual length {})",

@@ -31,7 +31,7 @@ use rkyv::ser::allocator::ArenaHandle;
 use rkyv::ser::sharing::Share;
 use rkyv::util::AlignedVec;
 use rkyv::{Archive, Deserialize, Portable, Serialize};
-use eko::compat::path::Path;
+use eko::path::Path;
 /// Keys per chunk when a bulk delete takes its mutation guards.
 ///
 /// Guards are striped 64 ways, so any batch wider than that holds every stripe

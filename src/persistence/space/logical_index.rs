@@ -8,7 +8,7 @@
 use alloc::{string::String, vec::Vec};
 use core::fmt::Debug;
 use core::hash::Hash;
-use eko::compat::path::{Path, PathBuf};
+use eko::path::{Path, PathBuf};
 
 use crate::eyre;
 use crate::fsx::File;
@@ -237,7 +237,7 @@ where
         // Existing page-backed indexes are read without repair during open.
         // Refuse absence rather than allowing their normal bootstrap path.
         eyre::ensure!(
-            eko::compat::fs::symlink_metadata(path)?.is_file(),
+            eko::file::symlink_metadata(path)?.is_file(),
             "index is not a regular file"
         );
         let _file = crate::fsx::open_read_only(path).await?;
@@ -357,7 +357,7 @@ where
         // Existing page-backed indexes are read without repair during open.
         // Refuse absence rather than allowing their normal bootstrap path.
         eyre::ensure!(
-            eko::compat::fs::symlink_metadata(path)?.is_file(),
+            eko::file::symlink_metadata(path)?.is_file(),
             "index is not a regular file"
         );
         let _file = crate::fsx::open_read_only(path).await?;
@@ -475,7 +475,7 @@ where
         // Existing page-backed indexes are read without repair during open.
         // Refuse absence rather than allowing their normal bootstrap path.
         eyre::ensure!(
-            eko::compat::fs::symlink_metadata(path)?.is_file(),
+            eko::file::symlink_metadata(path)?.is_file(),
             "index is not a regular file"
         );
         let _file = crate::fsx::open_read_only(path).await?;
@@ -596,7 +596,7 @@ where
         // Existing page-backed indexes are read without repair during open.
         // Refuse absence rather than allowing their normal bootstrap path.
         eyre::ensure!(
-            eko::compat::fs::symlink_metadata(path)?.is_file(),
+            eko::file::symlink_metadata(path)?.is_file(),
             "index is not a regular file"
         );
         let _file = crate::fsx::open_read_only(path).await?;
