@@ -3,7 +3,7 @@ members = ["codegen", "dsl", "examples", "performance_measurement", "performance
 
 [package]
 name = "worktable"
-version = "1.13.8"
+version = "1.13.9"
 edition = "2024"
 authors = ["Handy-caT"]
 license = "MIT"
@@ -56,6 +56,10 @@ versioned-row-publication = ["worktable_codegen/versioned-row-publication"]
 
 [dependencies]
 async-trait = "0.1"
+# The page list snapshot (src/in_memory/pages.rs). Its thread-local
+# debt slots use #[thread_local], so it is lock-free without std as well; that
+# needs RUSTC_BOOTSTRAP=arc_swap, set in .cargo/config.toml.
+arc-swap = { version = "^1.9.5", default-features = false, features = ["experimental-thread-local"] }
 arctic = { package = "arctic-wt", version = "^0.1", default-features = false, features = ["smr-ps-reclaim"] }
 blake3 = { version = "1", default-features = false, optional = true, features = ["pure"] }
 # `default-features = false`, or its `std` turns `ps-reclaim/std` on and this

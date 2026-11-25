@@ -1,0 +1,6 @@
+# arc-swap uses the thread_local language feature so the page list snapshot is
+# lock-free without std. Scoped to that one crate: no other crate in the build can
+# use unstable features. Cargo does not let a crate set this for itself, so every
+# workspace that builds WorkTable without std needs the same line.
+[env]
+RUSTC_BOOTSTRAP = "arc_swap"
