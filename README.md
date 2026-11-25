@@ -23,8 +23,25 @@ from a macro, and that persisting it is one feature flag away.
 ## Install
 
 ```sh
-cargo add worktable@1.13.0
+cargo add worktable@1.13.9
 ```
+
+> [!IMPORTANT]
+> **Every workspace that builds WorkTable must set `RUSTC_BOOTSTRAP = "arc_swap"`.**
+> Add this to the `.cargo/config.toml` of the workspace that depends on WorkTable,
+> directly or through another crate:
+>
+> ```toml
+> [env]
+> RUSTC_BOOTSTRAP = "arc_swap"
+> ```
+>
+> The page list snapshot is arc-swap with `experimental-thread-local`, so its reads
+> stay lock-free without std; that needs the `thread_local` language feature. The
+> line enables unstable features for the `arc_swap` crate only. Cargo does not let a
+> dependency set it for you, so WorkTable's own `.cargo/config.toml` does not reach
+> your build. Without it the build stops in WorkTable's build script with this
+> instruction, rather than as a bare E0554 inside arc-swap.
 
 ## New in 1.9
 
